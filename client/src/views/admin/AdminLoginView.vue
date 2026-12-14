@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { UtensilsCrossed, Lock, User, ArrowLeft } from 'lucide-vue-next'
+import { UtensilsCrossed, Lock, User, ArrowLeft, Eye, EyeOff } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useCafeStore } from '@/stores/cafe'
 
@@ -10,8 +10,9 @@ const cafeStore = useCafeStore()
 const route = useRoute()
 const router = useRouter()
 
-const identifier = ref('admin@tejiha.com')
-const password = ref('password123')
+const identifier = ref('')
+const password = ref('')
+const showPassword = ref(false)
 const loading = ref(false)
 const error = ref<string | null>(null)
 
@@ -55,7 +56,7 @@ async function handleLogin() {
               v-model="identifier"
               type="text"
               required
-              placeholder="admin@tejiha.com or 0911746063"
+              placeholder="Enter email or phone number"
               class="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pl-10 pr-4 text-sm focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/20"
             />
           </div>
@@ -69,11 +70,20 @@ async function handleLogin() {
             <Lock class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
               v-model="password"
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               required
               placeholder="••••••••"
-              class="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pl-10 pr-4 text-sm focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/20"
+              class="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pl-10 pr-10 text-sm focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/20"
             />
+            <button
+              type="button"
+              @click="showPassword = !showPassword"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <EyeOff v-if="showPassword" class="h-4 w-4" />
+              <Eye v-else class="h-4 w-4" />
+            </button>
           </div>
         </div>
 
@@ -88,12 +98,6 @@ async function handleLogin() {
         >
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
-
-        <div class="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
-          <p class="font-bold">Default Seeded Admin:</p>
-          <p class="mt-0.5">Email: <code>admin@tejiha.com</code> (or Phone: <code>0911746063</code>)</p>
-          <p>Password: <code>password123</code></p>
-        </div>
       </form>
 
       <div class="mt-6 text-center">

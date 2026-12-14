@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Phone, Lock, User, CheckCircle2, Palette, Store } from 'lucide-vue-next'
+import { Phone, Lock, User, CheckCircle2, Palette, Store, Eye, EyeOff } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useCafeStore } from '@/stores/cafe'
 
@@ -37,6 +37,9 @@ const profileError = ref<string | null>(null)
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
+const showCurrentPassword = ref(false)
+const showNewPassword = ref(false)
+const showConfirmPassword = ref(false)
 const savingPassword = ref(false)
 const passwordSuccess = ref<string | null>(null)
 const passwordError = ref<string | null>(null)
@@ -320,35 +323,68 @@ async function handlePasswordUpdate() {
 
       <div>
         <label class="mb-1 block text-xs font-bold text-stone-700">Current Password</label>
-        <input
-          v-model="currentPassword"
-          type="password"
-          required
-          class="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-amber-600 focus:outline-none"
-        />
+        <div class="relative">
+          <input
+            v-model="currentPassword"
+            :type="showCurrentPassword ? 'text' : 'password'"
+            required
+            class="w-full rounded-xl border border-stone-200 py-2 pl-3.5 pr-10 text-sm focus:border-amber-600 focus:outline-none"
+          />
+          <button
+            type="button"
+            @click="showCurrentPassword = !showCurrentPassword"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+            :aria-label="showCurrentPassword ? 'Hide password' : 'Show password'"
+          >
+            <EyeOff v-if="showCurrentPassword" class="h-4 w-4" />
+            <Eye v-else class="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
           <label class="mb-1 block text-xs font-bold text-stone-700">New Password</label>
-          <input
-            v-model="newPassword"
-            type="password"
-            required
-            minlength="6"
-            class="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-amber-600 focus:outline-none"
-          />
+          <div class="relative">
+            <input
+              v-model="newPassword"
+              :type="showNewPassword ? 'text' : 'password'"
+              required
+              minlength="6"
+              class="w-full rounded-xl border border-stone-200 py-2 pl-3.5 pr-10 text-sm focus:border-amber-600 focus:outline-none"
+            />
+            <button
+              type="button"
+              @click="showNewPassword = !showNewPassword"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              :aria-label="showNewPassword ? 'Hide password' : 'Show password'"
+            >
+              <EyeOff v-if="showNewPassword" class="h-4 w-4" />
+              <Eye v-else class="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div>
           <label class="mb-1 block text-xs font-bold text-stone-700">Confirm New Password</label>
-          <input
-            v-model="confirmPassword"
-            type="password"
-            required
-            minlength="6"
-            class="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-amber-600 focus:outline-none"
-          />
+          <div class="relative">
+            <input
+              v-model="confirmPassword"
+              :type="showConfirmPassword ? 'text' : 'password'"
+              required
+              minlength="6"
+              class="w-full rounded-xl border border-stone-200 py-2 pl-3.5 pr-10 text-sm focus:border-amber-600 focus:outline-none"
+            />
+            <button
+              type="button"
+              @click="showConfirmPassword = !showConfirmPassword"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              :aria-label="showConfirmPassword ? 'Hide password' : 'Show password'"
+            >
+              <EyeOff v-if="showConfirmPassword" class="h-4 w-4" />
+              <Eye v-else class="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
 
