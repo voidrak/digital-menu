@@ -11,6 +11,7 @@ use App\Models\PaymentAccount;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class MenuSeeder extends Seeder
 {
@@ -152,7 +153,7 @@ class MenuSeeder extends Seeder
             ['provider_name' => 'TeleBirr', 'account_number' => '0911746063'],
             [
                 'account_type' => 'mobile_money',
-                'account_holder' => 'Teji-Ha Cafe',
+                'account_holder' => 'Rak Cafe',
                 'is_active' => true,
                 'sort_order' => 1,
             ]
@@ -162,7 +163,7 @@ class MenuSeeder extends Seeder
             ['provider_name' => 'CBE', 'account_number' => '1000104430744'],
             [
                 'account_type' => 'bank',
-                'account_holder' => 'Teji-Ha Cafe',
+                'account_holder' => 'Rak Cafe',
                 'is_active' => true,
                 'sort_order' => 2,
             ]
@@ -170,12 +171,12 @@ class MenuSeeder extends Seeder
 
         // Seed Dining Tables
         $tables = [
-            ['name' => 'Table 1', 'table_number' => 'T1', 'capacity' => 4, 'qr_token' => 'tejiha-table-1'],
-            ['name' => 'Table 2', 'table_number' => 'T2', 'capacity' => 4, 'qr_token' => 'tejiha-table-2'],
-            ['name' => 'Table 3', 'table_number' => 'T3', 'capacity' => 2, 'qr_token' => 'tejiha-table-3'],
-            ['name' => 'Table 4', 'table_number' => 'T4', 'capacity' => 6, 'qr_token' => 'tejiha-table-4'],
-            ['name' => 'VIP Corner', 'table_number' => 'VIP1', 'capacity' => 8, 'qr_token' => 'tejiha-vip-1'],
-            ['name' => 'Patio 1', 'table_number' => 'P1', 'capacity' => 4, 'qr_token' => 'tejiha-patio-1'],
+            ['name' => 'Table 1', 'table_number' => 'T1', 'capacity' => 4],
+            ['name' => 'Table 2', 'table_number' => 'T2', 'capacity' => 4],
+            ['name' => 'Table 3', 'table_number' => 'T3', 'capacity' => 2],
+            ['name' => 'Table 4', 'table_number' => 'T4', 'capacity' => 6],
+            ['name' => 'VIP Corner', 'table_number' => 'VIP1', 'capacity' => 8],
+            ['name' => 'Patio 1', 'table_number' => 'P1', 'capacity' => 4],
         ];
 
         $seededTables = [];
@@ -185,7 +186,7 @@ class MenuSeeder extends Seeder
                 [
                     'name' => $t['name'],
                     'capacity' => $t['capacity'],
-                    'qr_token' => $t['qr_token'],
+                    'qr_token' => Str::slug($t['name']),
                     'is_active' => true,
                 ]
             );

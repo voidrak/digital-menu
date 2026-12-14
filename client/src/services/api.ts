@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'tejiha_admin_token'
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
 
 export class ApiError extends Error {
   status: number
@@ -23,6 +24,14 @@ export function setStoredToken(token: string | null): void {
   }
 }
 
+export function resolveMediaUrl(url: string | null | undefined): string | null {
+  if (!url) return null
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url
+  }
+  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit & { isFormData?: boolean } = {},
@@ -39,7 +48,7 @@ export async function apiRequest<T>(
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}/api${path}`, {
     ...options,
     headers,
   })

@@ -30,10 +30,10 @@ class AdminTableController extends Controller
         ]);
 
         $table = DiningTable::create([
-            'name' => $validated['name'],
+            'name' => trim($validated['name']),
             'table_number' => strtoupper(trim($validated['table_number'])),
             'capacity' => $validated['capacity'],
-            'qr_token' => Str::lower(Str::slug($validated['table_number']).'-'.Str::random(10)),
+            'qr_token' => $this->uniqueTokenForName($validated['name']),
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
@@ -54,10 +54,17 @@ class AdminTableController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $newName = trim($validated['name']);
+        $qrToken = $table->qr_token;
+        if ($newName !== $table->name) {
+            $qrToken = $this->uniqueTokenForName($newName, $table->id);
+        }
+
         $table->update([
-            'name' => $validated['name'],
+            'name' => $newName,
             'table_number' => strtoupper(trim($validated['table_number'])),
             'capacity' => $validated['capacity'],
+            'qr_token' => $qrToken,
             'is_active' => $validated['is_active'] ?? $table->is_active,
         ]);
 
@@ -66,8 +73,9 @@ class AdminTableController extends Controller
 
     public function regenerateQr(DiningTable $table): JsonResponse
     {
+        $base = Str::slug($table->name) ?: Str::slug($table->table_number) ?: 'table';
         $table->update([
-            'qr_token' => Str::lower(Str::slug($table->table_number).'-'.Str::random(12)),
+            'qr_token' => $base.'-'.Str::lower(Str::random(6)),
         ]);
 
         return response()->json($table);
@@ -78,5 +86,22 @@ class AdminTableController extends Controller
         $table->delete();
 
         return response()->json(['message' => 'Table deleted.']);
+    }
+
+    private function uniqueTokenForName(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'table';
+        $candidate = $base;
+        $counter = 2;
+
+        while (
+            DiningTable::where('qr_token', $candidate)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $candidate = $base.'-'.$counter++;
+        }
+
+        return $candidate;
     }
 }
