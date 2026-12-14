@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
+use App\Services\CloudinaryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class AdminMenuItemController extends Controller
@@ -16,6 +18,10 @@ class AdminMenuItemController extends Controller
         'menu/cold-drink.svg',
         'menu/hot-drink.svg',
     ];
+
+    public function __construct(private readonly CloudinaryService $cloudinary)
+    {
+    }
 
     public function index(Request $request): JsonResponse
     {
@@ -53,7 +59,7 @@ class AdminMenuItemController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('menu', 'public');
+            $imagePath = $this->storeUploadedImage($request->file('image'));
         }
 
         $item = MenuItem::create([
@@ -91,7 +97,7 @@ class AdminMenuItemController extends Controller
 
         if ($request->hasFile('image')) {
             $this->deleteCustomImage($menuItem->image_path);
-            $imagePath = $request->file('image')->store('menu', 'public');
+            $imagePath = $this->storeUploadedImage($request->file('image'));
         }
 
         $menuItem->update([
@@ -115,9 +121,24 @@ class AdminMenuItemController extends Controller
         return response()->json(['message' => 'Menu item deleted.']);
     }
 
+    private function storeUploadedImage(UploadedFile $file): string
+    {
+        if ($this->cloudinary->isConfigured()) {
+            return $this->cloudinary->upload($file);
+        }
+
+        return $file->store('menu', 'public');
+    }
+
     private function deleteCustomImage(?string $path): void
     {
         if (! $path || in_array($path, self::DEFAULT_IMAGES, true)) {
+            return;
+        }
+
+        if (str_contains($path, 'res.cloudinary.com')) {
+            $this->cloudinary->deleteByUrl($path);
+
             return;
         }
 

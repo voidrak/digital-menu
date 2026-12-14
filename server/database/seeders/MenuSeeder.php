@@ -30,7 +30,7 @@ class MenuSeeder extends Seeder
 
         // Admin user (can log in with email or phone number)
         User::updateOrCreate(
-            ['email' => 'admin@tejiha.com'],
+            ['email' => 'rak@gmail.com'],
             [
                 'name' => 'Rak Cafe Admin',
                 'phone' => '0911746063',

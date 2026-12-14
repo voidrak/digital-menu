@@ -5,6 +5,7 @@ use App\Models\MenuItem;
 use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 uses(Tests\TestCase::class, RefreshDatabase::class);
@@ -192,4 +193,48 @@ it('allows admin login, phone update, password change, and CRUD operations', fun
         ->assertOk()
         ->assertJsonPath('cafe.name', 'Blue Nile Cafe')
         ->assertJsonPath('cafe.primary_color', '#047857');
+});
+
+it('uploads menu item image to cloudinary and stores the link in database when configured', function () {
+    config([
+        'services.cloudinary.cloud_name' => 'demo-cloud',
+        'services.cloudinary.api_key' => 'demo-key',
+        'services.cloudinary.api_secret' => 'demo-secret',
+        'services.cloudinary.folder' => 'digital-menu',
+    ]);
+
+    Http::fake([
+        'https://api.cloudinary.com/v1_1/demo-cloud/image/upload' => Http::response([
+            'secure_url' => 'https://res.cloudinary.com/demo-cloud/image/upload/v123456/digital-menu/shiro.jpg',
+        ], 200),
+        'https://api.cloudinary.com/v1_1/demo-cloud/image/destroy' => Http::response([
+            'result' => 'ok',
+        ], 200),
+    ]);
+
+    $loginRes = $this->postJson('/api/auth/login', [
+        'identifier' => 'admin@tejiha.com',
+        'password' => 'password123',
+    ]);
+    $token = $loginRes->json('token');
+
+    $res = $this->withToken($token)
+        ->post('/api/admin/menu-items', [
+            'title' => 'Cloudinary Shiro',
+            'description' => 'Uploaded via Cloudinary',
+            'price' => 300,
+            'image' => UploadedFile::fake()->image('shiro.jpg'),
+        ], ['Accept' => 'application/json']);
+
+    $res->assertCreated()
+        ->assertJsonPath('image_path', 'https://res.cloudinary.com/demo-cloud/image/upload/v123456/digital-menu/shiro.jpg')
+        ->assertJsonPath('image_url', 'https://res.cloudinary.com/demo-cloud/image/upload/v123456/digital-menu/shiro.jpg');
+
+    $itemId = $res->json('id');
+    $this->withToken($token)
+        ->deleteJson("/api/admin/menu-items/{$itemId}")
+        ->assertOk();
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/image/upload'));
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/image/destroy'));
 });
